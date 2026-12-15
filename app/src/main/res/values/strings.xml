@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">MusicPlayer</string>
+    <string name="app_name_short">Music</string>
+
+    <!-- Permisos -->
+    <string name="permission_audio_rationale">Se necesita acceso a tus archivos de audio para reproducir tu música local.</string>
+    <string name="permission_notification_rationale">Se necesitan notificaciones para mostrar controles de reproducción en la barra de estado y pantalla de bloqueo.</string>
+
+    <!-- UI General -->
+    <string name="search_hint">Buscar canciones…</string>
+    <string name="no_songs_found">No se encontraron canciones</string>
+    <string name="scan_songs">Escaneando música…</string>
+    <string name="grant_permission">Conceder permiso</string>
+    <string name="permission_denied">Permiso denegado. No se puede acceder a la música.</string>
+    <string name="open_settings">Abrir ajustes</string>
+
+    <!-- Reproductor -->
+    <string name="now_playing">Reproduciendo ahora</string>
+    <string name="play">Reproducir</string>
+    <string name="pause">Pausar</string>
+    <string name="next">Siguiente</string>
+    <string name="previous">Anterior</string>
+    <string name="shuffle">Aleatorio</string>
+    <string name="repeat_off">Repetir: Apagado</string>
+    <string name="repeat_all">Repetir: Toda la lista</string>
+    <string name="repeat_one">Repetir: Una canción</string>
+    <string name="unknown_artist">Artista desconocido</string>
+    <string name="unknown_album">Álbum desconocido</string>
+    <string name="live_region_playback">Reproducción de música</string>
+
+    <!-- Tiempo -->
+    <string name="mp_duration_format">%02d:%02d</string>
+
+    <!-- Accesibilidad -->
+    <string name="song_item_description">Canción: %1$s, Artista: %2$s, Duración: %3$s</string>
+    <string name="play_pause_button_description">Botón reproducir o pausar</string>
+    <string name="next_button_description">Botón siguiente canción</string>
+    <string name="previous_button_description">Botón canción anterior</string>
+    <string name="shuffle_button_description">Botón modo aleatorio, estado actual: %s</string>
+    <string name="repeat_button_description">Botón modo repetir, estado actual: %s</string>
+    <string name="mp_seekbar_description">Barra de progreso, posición actual %s de %s</string>
+    <string name="album_art_description">Carátula del álbum %s</string>
+    <string name="expand_player_description">Expandir reproductor completo</string>
+    <string name="collapse_player_description">Contraer reproductor</string>
+</resources>

@@ -19,3 +19,9 @@ com_crashlytics_export_strings.xml
 .gradle
 local.properties
 build
+.gradle/
+local.properties
+app/build/
+build/
+*.apk
+!app/build/outputs/apk/debug/app-debug.apk
