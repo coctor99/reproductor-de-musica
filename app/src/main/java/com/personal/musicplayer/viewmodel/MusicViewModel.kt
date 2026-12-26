@@ -18,12 +18,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 class MusicViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = MusicRepository(app)
     private val _songs = MutableStateFlow<List<Song>>(emptyList())
     val songs: StateFlow<List<Song>> = _songs.asStateFlow()
+
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading.asStateFlow()
     private val _state = MutableStateFlow(PlaybackState())
@@ -38,16 +40,33 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
             controller = future.get()
             controller?.addListener(playerListener)
             sync()
-            viewModelScope.launch { while (true) { delay(500); sync() } }
         }, MoreExecutors.directExecutor())
+
+        viewModelScope.launch {
+            repo.refresh()
+            repo.songsFlow.collect { songs ->
+                _songs.value = songs
+                _loading.value = false
+            }
+        }
     }
 
     fun load() {
         viewModelScope.launch {
             _loading.value = true
-            _songs.value = runCatching { repo.getAllSongs() }.getOrDefault(emptyList())
-            _loading.value = false
+            repo.songsFlow.collect { songs ->
+                _songs.value = songs
+                _loading.value = false
+            }
         }
+    }
+
+    fun forceRefresh() {
+        repo.refresh()
+    }
+
+    fun incrementalRefresh() {
+        repo.incrementalRefresh()
     }
 
     fun playFrom(list: List<Song>, index: Int) {
@@ -56,6 +75,7 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         c.prepare()
         c.play()
     }
+
     fun togglePlay() { controller?.let { if (it.isPlaying) it.pause() else it.play() } }
     fun next() { controller?.seekToNextMediaItem() }
     fun prev() { controller?.seekToPreviousMediaItem() }
@@ -84,9 +104,15 @@ class MusicViewModel(app: Application) : AndroidViewModel(app) {
         val item = c.currentMediaItem
         val song = item?.let { m ->
             _songs.value.firstOrNull { it.id.toString() == m.mediaId }
-                ?: Song(item.mediaId.toLongOrNull() ?: -1, m.mediaMetadata.title?.toString() ?: "",
-                    m.mediaMetadata.artist?.toString() ?: "", m.mediaMetadata.albumTitle?.toString() ?: "",
-                    -1, c.duration.coerceAtLeast(0), m.localConfiguration?.uri?.toString() ?: "")
+                ?: Song(
+                    id = m.mediaId.toLongOrNull() ?: -1,
+                    title = m.mediaMetadata.title?.toString() ?: "",
+                    artist = m.mediaMetadata.artist?.toString() ?: "",
+                    album = m.mediaMetadata.albumTitle?.toString() ?: "",
+                    albumId = -1,
+                    duration = c.duration.coerceAtLeast(0),
+                    uri = m.localConfiguration?.uri?.toString() ?: ""
+                )
         }
         _state.value = PlaybackState(
             isPlaying = c.isPlaying,
